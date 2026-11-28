@@ -14,7 +14,7 @@ export async function compressGpuTextures(
 ): Promise<CompressImageDataResult[]> {
     let compressed: (Partial<CompressImageDataResult> & { image: Promise<string> })[] = [];
 
-    if (!options.astc && !options.bc7 && !options.basis) {
+    if (!options.astc && !options.bc7 && !options.basis && !options.etc) {
         return compressed as CompressImageDataResult[];
     }
 
