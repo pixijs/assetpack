@@ -238,4 +238,41 @@ describe('Compress', () => {
         expect(existsSync(`${outputDir}/testJpg.basis.ktx2`)).toBe(false);
         expect(existsSync(`${outputDir}/testJpg.etc.ktx`)).toBe(false);
     });
+
+    it('should compress etc as the only gpu format', async () => {
+        const testName = 'compress-etc-only';
+        const inputDir = getInputDir(pkg, testName);
+        const outputDir = getOutputDir(pkg, testName);
+
+        createFolder(pkg, {
+            name: testName,
+            files: [
+                {
+                    name: 'testPng.png',
+                    content: assetPath('image/sp-2.png'),
+                },
+            ],
+            folders: [],
+        });
+        const pack = new AssetPack({
+            entry: inputDir,
+            cacheLocation: getCacheDir(pkg, testName),
+            output: outputDir,
+            cache: false,
+            pipes: [
+                compress({
+                    webp: false,
+                    etc: true,
+                }),
+            ],
+        });
+
+        await pack.run();
+
+        expect(existsSync(`${outputDir}/testPng.png`)).toBe(true);
+        expect(existsSync(`${outputDir}/testPng.etc.ktx`)).toBe(true);
+        expect(existsSync(`${outputDir}/testPng.astc.ktx`)).toBe(false);
+        expect(existsSync(`${outputDir}/testPng.bc7.dds`)).toBe(false);
+        expect(existsSync(`${outputDir}/testPng.basis.ktx2`)).toBe(false);
+    });
 });
