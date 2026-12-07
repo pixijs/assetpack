@@ -463,7 +463,7 @@ describe('Manifest', () => {
                 {
                     alias: ['defaultFolder/1.mp3'],
                     src: [
-                        { src: 'defaultFolder/1.ogg', progressSize: 5.87 },
+                        { src: 'defaultFolder/1.ogg', progressSize: 5.85 },
                         { src: 'defaultFolder/1.mp3', progressSize: 9.71 },
                     ],
                     data: {
@@ -473,8 +473,8 @@ describe('Manifest', () => {
                 {
                     alias: ['defaultFolder/3.wav'],
                     src: [
-                        { src: 'defaultFolder/3.ogg', progressSize: 5.87 },
-                        { src: 'defaultFolder/3.mp3', progressSize: 10.9 },
+                        { src: 'defaultFolder/3.ogg', progressSize: 5.84 },
+                        { src: 'defaultFolder/3.mp3', progressSize: 10.88 },
                     ],
                     data: {
                         tags: {},

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { AssetPack } from '../../src/core/index.js';
 import { audio } from '../../src/ffmpeg/index.js';
@@ -42,6 +42,41 @@ describe('Audio', () => {
         expect(existsSync(`${outputDir}/1.ogg`)).toBe(true);
         expect(existsSync(`${outputDir}/2.mp3`)).toBe(true);
         expect(existsSync(`${outputDir}/2.ogg`)).toBe(true);
+    });
+
+    it('should create the same ogg file on every run', async () => {
+        const testName = 'audio-reproducible';
+        const inputDir = getInputDir(pkg, testName);
+        const outputDir = getOutputDir(pkg, testName);
+
+        createFolder(pkg, {
+            name: testName,
+            files: [
+                {
+                    name: '1.mp3',
+                    content: assetPath('audio/1.mp3'),
+                },
+            ],
+            folders: [],
+        });
+
+        const outputs: Buffer[] = [];
+
+        for (let i = 0; i < 2; i++) {
+            const assetpack = new AssetPack({
+                entry: inputDir,
+                cacheLocation: getCacheDir(pkg, testName),
+                output: outputDir,
+                cache: false,
+                pipes: [audio()],
+            });
+
+            await assetpack.run();
+
+            outputs.push(readFileSync(`${outputDir}/1.ogg`));
+        }
+
+        expect(outputs[0].equals(outputs[1])).toBe(true);
     });
 
     it('should allow for settings to be overridden', async () => {

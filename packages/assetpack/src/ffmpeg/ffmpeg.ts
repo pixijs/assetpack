@@ -36,7 +36,9 @@ type FfmpegKeys =
     | 'seek'
     | 'duration'
     | 'format'
-    | 'flvmeta';
+    | 'flvmeta'
+    // options/custom
+    | 'outputOptions';
 
 type FfmpegCommands = {
     [K in FfmpegKeys]: Parameters<fluentFfmpeg.FfmpegCommand[K]>[0] | undefined;
@@ -81,6 +83,10 @@ async function convert(ffmpegOptions: FfmpegData, input: string, output: string,
 
         // add the input file
         command.input(input);
+
+        // keep the output reproducible, e.g. the ogg muxer would otherwise pick a random stream serial number
+        // and the hash of the file would change on every run
+        command.outputOptions(['-fflags', '+bitexact']);
 
         // add each option to the command
         Object.keys(ffmpegOptions.options).forEach((key) => {
