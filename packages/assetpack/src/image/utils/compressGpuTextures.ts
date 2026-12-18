@@ -3,8 +3,8 @@ import crypto from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { basisArgs, bc7Args } from './gpuTextureArgs.js';
 
-import type { AstcOptions, BasisOptions, BcOptions, EtcOptions } from 'gpu-tex-enc';
 import type sharp from 'sharp';
 import type { CompressImageData, CompressImageDataResult, CompressOptions } from '../compress.js';
 
@@ -32,7 +32,7 @@ export async function compressGpuTextures(
         await pngImage.toFile(imagePath);
 
         if (options.astc) {
-            const astcOpts = typeof options.astc === 'boolean' ? {} : (options.astc as AstcOptions);
+            const astcOpts = typeof options.astc === 'boolean' ? {} : options.astc;
 
             compressed.push({
                 format: '.astc.ktx',
@@ -42,28 +42,28 @@ export async function compressGpuTextures(
         }
 
         if (options.bc7) {
-            const bc7Opts = typeof options.bc7 === 'boolean' ? {} : (options.bc7 as BcOptions);
+            const bc7Opts = typeof options.bc7 === 'boolean' ? {} : options.bc7;
 
             compressed.push({
                 format: '.bc7.dds',
                 resolution: 1,
-                image: bc(imagePath, 'BC7', true, bc7Opts.options),
+                image: bc(imagePath, 'BC7', true, bc7Args(bc7Opts)),
             });
         }
 
         if (options.basis) {
-            const basisOpts = typeof options.basis === 'boolean' ? {} : (options.basis as BasisOptions);
+            const basisOpts = typeof options.basis === 'boolean' ? {} : options.basis;
             const adjustedImagePath = await adjustImageSize(pngImage, imagePath);
 
             compressed.push({
                 format: '.basis.ktx2',
                 resolution: 1,
-                image: basis(adjustedImagePath, 'UASTC', true, basisOpts.options),
+                image: basis(adjustedImagePath, basisOpts.type ?? 'UASTC', true, basisArgs(basisOpts)),
             });
         }
 
         if (options.etc) {
-            const etcOpts = typeof options.etc === 'boolean' ? {} : (options.etc as EtcOptions);
+            const etcOpts = typeof options.etc === 'boolean' ? {} : options.etc;
 
             compressed.push({
                 format: '.etc.ktx',

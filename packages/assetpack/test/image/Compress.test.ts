@@ -1,8 +1,10 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AssetPack } from '../../src/core/index.js';
 import { compress } from '../../src/image/compress.js';
 import { assetPath, createFolder, getCacheDir, getInputDir, getOutputDir } from '../utils/index.js';
+
+import type { CompressOptions } from '../../src/image/compress.js';
 
 const pkg = 'image';
 
@@ -237,5 +239,39 @@ describe('Compress', () => {
         expect(existsSync(`${outputDir}/testJpg.bc7.dds`)).toBe(false);
         expect(existsSync(`${outputDir}/testJpg.basis.ktx2`)).toBe(false);
         expect(existsSync(`${outputDir}/testJpg.etc.ktx`)).toBe(false);
+    });
+
+    it('should pass the basis options to basisu', async () => {
+        // a KTX2 file holds its level count at byte 40, and its supercompression scheme at byte 44:
+        // 0 for none, 1 for BasisLZ (ETC1S) and 2 for Zstandard
+        const ktx2Header = async (testName: string, basis: CompressOptions['basis']) => {
+            const inputDir = getInputDir(pkg, testName);
+            const outputDir = getOutputDir(pkg, testName);
+
+            createFolder(pkg, {
+                name: testName,
+                files: [{ name: 'testPng.png', content: assetPath('image/sp-2.png') }],
+                folders: [],
+            });
+
+            await new AssetPack({
+                entry: inputDir,
+                cacheLocation: getCacheDir(pkg, testName),
+                output: outputDir,
+                cache: false,
+                pipes: [compress({ webp: false, basis })],
+            }).run();
+
+            const ktx2 = readFileSync(`${outputDir}/testPng.basis.ktx2`);
+
+            return { levels: ktx2.readUInt32LE(40), supercompression: ktx2.readUInt32LE(44) };
+        };
+
+        expect(await ktx2Header('compress-basis-default', true)).toEqual({ levels: 1, supercompression: 0 });
+        expect(await ktx2Header('compress-basis-uastc', { level: 0, zstandard: true, mipmaps: true })).toEqual({
+            levels: 9,
+            supercompression: 2,
+        });
+        expect(await ktx2Header('compress-basis-etc1s', { type: 'ETC1S' })).toEqual({ levels: 1, supercompression: 1 });
     });
 });
