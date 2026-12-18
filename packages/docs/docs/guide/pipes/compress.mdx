@@ -43,10 +43,58 @@ export default {
 | png    | `object \| false \| 'skip'` | Any settings supported by [sharp png](https://sharp.pixelplumbing.com/api-output#png). If `skip` is specified, the original image will not be included in the output. |
 | webp   | `object \| false` | Any settings supported by [sharp webp](https://sharp.pixelplumbing.com/api-output#webp).                                                                   |
 | avif   | `object \| false` | Any settings supported by [sharp avif](https://sharp.pixelplumbing.com/api-output#avif). <br /> Defaults to `false`.                                       |
-| bc7    | `object \| false` | Any settings supported by [bc7](https://github.com/ddenisyuk/gpu-tex-enc/blob/main/packages/%40gpu-tex-enc/bc/README.md). <br /> Defaults to `false`.      |
-| astc   | `object \| false` | Any settings supported by [astc](https://github.com/ddenisyuk/gpu-tex-enc/blob/main/packages/%40gpu-tex-enc/astc/README.md). <br /> Defaults to `false`.   |
-| basis  | `object \| false` | Any settings supported by [basis](https://github.com/ddenisyuk/gpu-tex-enc/blob/main/packages/%40gpu-tex-enc/basis/README.md). <br /> Defaults to `false`. |
-| etc  | `object \| false` | Any settings supported by [etc](https://github.com/ddenisyuk/gpu-tex-enc/blob/main/packages/%40gpu-tex-enc/etc/README.md). <br /> Defaults to `false`. |
+| bc7    | `object \| false` | `.bc7.dds` files, written by [bc7enc](https://github.com/richgel999/bc7enc_rdo). See [BC7 options](#bc7-options). <br /> Defaults to `false`. |
+| astc   | `object \| false` | `.astc.ktx` files, written by [astcenc](https://github.com/ARM-software/astc-encoder). See [ASTC options](#astc-options). <br /> Defaults to `false`. |
+| basis  | `object \| false` | `.basis.ktx2` files, written by [basisu](https://github.com/BinomialLLC/basis_universal). See [Basis options](#basis-options). <br /> Defaults to `false`. |
+| etc  | `object \| false` | `.etc.ktx` files, written by [EtcTool](https://github.com/google/etc2comp). See [ETC options](#etc-options). <br /> Defaults to `false`. |
+
+Each option of a GPU format names the encoder flag it sets. For basis and bc7, `options` passes more flags after those. Set without any other option, it replaces the default flags, as it did before the other options existed.
+
+### Basis options
+
+```js
+compress({
+  basis: { type: 'ETC1S', quality: 192, mipmaps: true },
+}),
+```
+
+| Option           | Type                  | Description |
+| ---------------- | --------------------- | ----------- |
+| type             | `'UASTC' \| 'ETC1S'`  | UASTC: high quality, larger files. ETC1S: much smaller files, lower quality. <br /> Defaults to `'UASTC'`. |
+| level            | `0` to `4`            | UASTC only. Encoding level, from fastest to slowest and highest quality (`-uastc_level`). <br /> Defaults to `4`. |
+| rdo              | `number \| false`     | UASTC only. RDO lambda: lower is higher quality and larger compressed files, try 0.25 to 10 (`-uastc_rdo_l`). `false` turns RDO off. <br /> Defaults to `0.75`. |
+| zstandard        | `boolean \| number`   | UASTC only. Zstandard supercompression: `true` at level 6, a level, or `false` to store the data uncompressed (`-ktx2_zstandard_level`, `-ktx2_no_zstandard`). <br /> Defaults to `false`. |
+| quality          | `number`              | ETC1S only. From 1 to 255: higher is better quality, larger files and slower (`-q`). <br /> Defaults to `128`. |
+| compressionLevel | `number`              | ETC1S only. From 0 to 6: higher is much slower and slightly better (`-comp_level`). <br /> Defaults to `1`. |
+| mipmaps          | `boolean`             | Generate mipmaps in the file (`-mipmap`). |
+| linear           | `boolean`             | The image holds linear data rather than sRGB colours, as a normal map does (`-linear`). |
+| options          | `string[]`            | More basisu flags. Run `basisu` without arguments to list them. |
+
+### BC7 options
+
+| Option     | Type              | Description |
+| ---------- | ----------------- | ----------- |
+| quality    | `0` to `6`        | Encoder quality, from fastest to highest (`-u`). <br /> Defaults to `6`. |
+| rdo        | `number \| false` | RDO lambda: lower is higher quality and larger compressed files, try 0.1 to 4 (`-z`). `false` turns RDO off. <br /> Defaults to `0.1`. |
+| perceptual | `boolean`         | Use perceptual colour metrics instead of linear RGB (`-s`). |
+| options    | `string[]`        | More bc7enc flags. Run `bc7enc` without arguments to list them. |
+
+### ASTC options
+
+| Option       | Type       | Description |
+| ------------ | ---------- | ----------- |
+| blocksize    | `string`   | Block size, such as `'4x4'`, `'6x6'` or `'8x8'`: larger blocks give smaller files at lower quality. <br /> Defaults to `'4x4'`. |
+| quality      | `string`   | Search effort: `'fastest'`, `'fast'`, `'medium'`, `'thorough'`, `'verythorough'` or `'exhaustive'`. `'medium'` or above is recommended for production. <br /> Defaults to `'exhaustive'`. |
+| colorProfile | `string`   | `'cl'` LDR linear, `'cs'` LDR sRGB, `'ch'` HDR RGB with LDR alpha, `'cH'` HDR RGBA. <br /> Defaults to `'cl'`. |
+| options      | `string[]` | astcenc flags. Run `astcenc -help` to list them. They replace the default, `-silent`. |
+
+### ETC options
+
+| Option      | Type       | Description |
+| ----------- | ---------- | ----------- |
+| effort      | `number`   | From 0 to 100. <br /> Defaults to `100`. |
+| errormetric | `string`   | `'rgba'`, `'rgbx'`, `'rec709'`, `'numeric'` or `'normalxyz'`. <br /> Defaults to `'rgbx'`. |
+| options     | `string[]` | EtcTool flags. Run `EtcTool -help` to list them. They replace the default, `-j` with one thread per CPU. |
 
 ## Tags
 
